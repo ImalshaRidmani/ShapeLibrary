@@ -1,0 +1,574 @@
+﻿@page "/shapes"
+@using ShapeLibrary.Models
+@using System.Globalization
+@inject NavigationManager Navigation
+
+<div class="shape-library">
+
+ @*    <h1>Shape Library</h1>
+    <p>Glass Shape Designer & Area Calculator</p> *@
+
+    <div class="page-header">
+        <div>
+            <h1>Shape Library</h1>
+            <p>Glass Shape Designer & Area Calculator</p>
+        </div>
+
+        <button class="back-button" @onclick="GoHome">
+            ← Back to Home
+        </button>
+    </div>
+
+    <div class="input-section">
+@* 
+        <label>Select Shape</label>
+
+        <select @bind="selectedShape">
+            <option value="Rectangle">Rectangle</option>
+            <option value="CutCorner">Rectangle with Cut Corners</option>
+            <option value="Hexagon">Hexagon</option>
+        </select> *@
+
+        
+        <h3 class="selection-title">Select a Shape</h3>
+
+        <div class="shape-selection">
+
+            <button type="button"
+                    class="shape-option @(selectedShape == "Rectangle" ? "selected" : "")"
+                    aria-pressed="@(selectedShape == "Rectangle" ? "true" : "false")"
+                    @onclick='() => SelectShape("Rectangle")'>
+
+                <svg viewBox="0 0 100 80">
+                    <rect x="10" y="15"
+                          width="80" height="50"
+                          fill="#bfdbfe"
+                          stroke="#2563eb"
+                          stroke-width="2" />
+                </svg>
+
+                <span>Rectangle</span>
+
+            </button>
+
+            <button type="button"
+                    class="shape-option @(selectedShape == "CutCorner" ? "selected" : "")"
+                    aria-pressed="@(selectedShape == "CutCorner" ? "true" : "false")"
+                    @onclick='() => SelectShape("CutCorner")'>
+
+                <svg viewBox="0 0 100 80">
+                    <polygon points="22,15 78,15 90,27 90,53 78,65 22,65 10,53 10,27"
+                             fill="#bfdbfe"
+                             stroke="#2563eb"
+                             stroke-width="2" />
+                </svg>
+
+                <span>Rectangle with Cut Corners</span>
+
+            </button>
+
+            <button type="button"
+                    class="shape-option @(selectedShape == "Hexagon" ? "selected" : "")"
+                    aria-pressed="@(selectedShape == "Hexagon" ? "true" : "false")"
+                    @onclick='() => SelectShape("Hexagon")'>
+
+                <svg viewBox="0 0 100 80">
+                    <polygon points="30,8 70,8 90,40 70,72 30,72 10,40"
+                             fill="#bfdbfe"
+                             stroke="#2563eb"
+                             stroke-width="2" />
+                </svg>
+
+                <span>Hexagon</span>
+
+            </button>
+
+        </div>
+
+        <div class="action-section">
+            <button class="reset-button" @onclick="ResetDimensions">
+                ↻ Reset Dimensions
+            </button>
+        </div>
+
+
+        @if (selectedShape != "Hexagon")
+        {
+            <label>Width (mm)</label>
+            <input type="number" min="1"
+                   @bind="width" @bind:event="oninput" />
+
+            <label>Height (mm)</label>
+            <input type="number" min="1"
+                   @bind="height" @bind:event="oninput" />
+        }
+
+        @if (selectedShape == "CutCorner")
+        {
+            <h3>Corner Cuts (mm)</h3>
+
+            <label>Top Left</label>
+            <input type="number" min="0"
+                   @bind="topLeft" @bind:event="oninput" />
+
+            <label>Top Right</label>
+            <input type="number" min="0"
+                   @bind="topRight" @bind:event="oninput" />
+
+            <label>Bottom Left</label>
+            <input type="number" min="0"
+                   @bind="bottomLeft" @bind:event="oninput" />
+
+            <label>Bottom Right</label>
+            <input type="number" min="0"
+                   @bind="bottomRight" @bind:event="oninput" />
+        }
+
+        @if (selectedShape == "Hexagon")
+        {
+            <label>Side Length (mm)</label>
+            <input type="number" min="1"
+                   @bind="sideLength" @bind:event="oninput" />
+        }
+
+    </div>
+
+    @if (CurrentShape.IsValid())
+    {
+        <div class="preview-section">
+
+            <h2>Shape Preview</h2>
+
+            <svg viewBox="0 0 600 400"
+                 width="100%" height="400">
+
+                @if (selectedShape == "Hexagon")
+                {
+                    @* <polygon points="200,70 400,70 500,243.205 400,416.410 200,416.410 100,243.205"
+                             transform="translate(75,-25) scale(0.75)"
+                             fill="#bfdbfe"
+                             stroke="#2563eb"
+                             stroke-width="3" />
+
+                    <g>
+                        <text x="300" y="20"
+                              text-anchor="middle">
+                            @sideLength mm
+                        </text>
+                    </g> *@
+
+                    <polygon points="@HexagonPoints"
+                             fill="#bfdbfe"
+                             stroke="#2563eb"
+                             stroke-width="2" />
+
+                    <g stroke="#64748b" stroke-width="1">
+                        <line x1="@F(300 - HexRadius / 2)"
+                              y1="@F(HexTop - 15)"
+                              x2="@F(300 + HexRadius / 2)"
+                              y2="@F(HexTop - 15)" />
+                    </g>
+
+                    <g>
+                        <text x="300"
+                              y="@F(HexTop - 25)"
+                              text-anchor="middle">
+                            @sideLength mm
+                        </text>
+                    </g>
+
+                }
+                else
+                {
+                    @if (selectedShape == "Rectangle")
+                    {
+                        <rect x="@F(X)" y="@F(Y)"
+                              width="@F(DrawingWidth)"
+                              height="@F(DrawingHeight)"
+                              fill="#bfdbfe"
+                              stroke="#2563eb"
+                              stroke-width="2" />
+                    }
+                    else
+                    {
+                        <polygon points="@CutCornerPoints"
+                                 fill="#bfdbfe"
+                                 stroke="#2563eb"
+                                 stroke-width="2" />
+
+                       @*  <g font-size="12">
+                            <text x="65" y="20">
+                                TL: @topLeft mm
+                            </text>
+
+                            <text x="535" y="20"
+                                  text-anchor="end">
+                                TR: @topRight mm
+                            </text>
+
+                            <text x="65" y="385">
+                                BL: @bottomLeft mm
+                            </text>
+
+                            <text x="535" y="385"
+                                  text-anchor="end">
+                                BR: @bottomRight mm
+                            </text>
+                        </g> *@
+
+                        @* <g font-size="16">
+                            <text x="@F(X)" y="@F(Y - 15)">
+                                TL: @topLeft mm
+                            </text>
+
+                            <text x="@F(X + DrawingWidth)"
+                                  y="@F(Y - 15)"
+                                  text-anchor="end">
+                                TR: @topRight mm
+                            </text>
+
+                            <text x="@F(X)"
+                                  y="@F(Y + DrawingHeight + 60)">
+                                BL: @bottomLeft mm
+                            </text>
+
+                            <text x="@F(X + DrawingWidth)"
+                                  y="@F(Y + DrawingHeight + 60)"
+                                  text-anchor="end">
+                                BR: @bottomRight mm
+                            </text>
+                        </g> *@
+
+                        <g font-size="14">
+                            <text x="150"
+                                  y="@F(Y - 15)"
+                                  text-anchor="middle">
+                                TL: @topLeft mm
+                            </text>
+
+                            <text x="450"
+                                  y="@F(Y - 15)"
+                                  text-anchor="middle">
+                                TR: @topRight mm
+                            </text>
+
+                            <text x="150"
+                                  y="@F(Y + DrawingHeight + 60)"
+                                  text-anchor="middle">
+                                BL: @bottomLeft mm
+                            </text>
+
+                            <text x="450"
+                                  y="@F(Y + DrawingHeight + 60)"
+                                  text-anchor="middle">
+                                BR: @bottomRight mm
+                            </text>
+                        </g>
+                    }
+
+                    <g stroke="#64748b" stroke-width="1">
+                        <line x1="@F(X)"
+                              y1="@F(Y + DrawingHeight + 20)"
+                              x2="@F(X + DrawingWidth)"
+                              y2="@F(Y + DrawingHeight + 20)" />
+
+                        <line x1="@F(X - 20)"
+                              y1="@F(Y)"
+                              x2="@F(X - 20)"
+                              y2="@F(Y + DrawingHeight)" />
+                    </g>
+
+                    <g>
+                        <text x="300"
+                              y="@F(Y + DrawingHeight + 38)"
+                              text-anchor="middle">
+                            @width mm
+                        </text>
+
+                        <text x="@F(X - 30)"
+                              y="200"
+                              transform="@HeightLabelTransform"
+                              text-anchor="middle">
+                            @height mm
+                        </text>
+                    </g>
+                }
+
+            </svg>
+
+        </div>
+
+        <div class="area-section">
+            @* <h3>Total Glass Area</h3>
+
+            <h2>
+                @CurrentShape.CalculateAreaInSquareMeters().ToString("F4") m²
+            </h2> *@
+            
+            <div class="area-section">
+                <h3>Total Glass Area</h3>
+
+                <h2>
+                    @CurrentShape.CalculateAreaInSquareMeters().ToString("F4") m²
+                </h2>
+            </div>
+
+            <div class="calculation-section">
+
+                <details>
+                    <summary>View Calculation Details</summary>
+
+                    <div class="calculation-content">
+
+                        <h4>Area Formula</h4>
+
+                        <div class="formula-box">
+                            @AreaFormula
+                        </div>
+
+                        <h4>Calculation</h4>
+
+                        <div class="calculation-value">
+                            @AreaCalculation
+                        </div>
+
+                        <p class="conversion-note">
+                            Unit conversion: 1 m² = 1,000,000 mm²
+                        </p>
+
+                        <div class="calculation-result">
+                            Final Area:
+                            @CurrentShape.CalculateAreaInSquareMeters().ToString("F4") m²
+                        </div>
+
+                    </div>
+                </details>
+
+            </div>
+
+        </div>
+    }
+    else
+    {
+       @*  <div class="error-message">
+            Invalid dimensions. Enter positive sizes and
+            ensure corner cuts do not overlap.
+        </div> *@
+        <div class="error-message" role="alert">
+            <strong>⚠ Please check your dimensions</strong>
+            <p>@ValidationMessage</p>
+        </div>
+    }
+
+</div>
+
+@code {
+
+    private string selectedShape = "Rectangle";
+
+    private double width = 1200;
+    private double height = 800;
+
+    private double topLeft = 100;
+    private double topRight = 150;
+    private double bottomLeft = 80;
+    private double bottomRight = 120;
+
+    private double sideLength = 500;
+
+    private Shape CurrentShape => selectedShape switch
+    {
+        "CutCorner" => new CutCornerRectangle
+        {
+            Width = width,
+            Height = height,
+            TopLeft = topLeft,
+            TopRight = topRight,
+            BottomLeft = bottomLeft,
+            BottomRight = bottomRight
+        },
+
+        "Hexagon" => new Hexagon
+        {
+            SideLength = sideLength
+        },
+
+        _ => new ShapeLibrary.Models.Rectangle
+        {
+            Width = width,
+            Height = height
+        }
+    };
+
+    private double Scale =>
+        Math.Min(420 / width, 250 / height);
+
+    private double DrawingWidth => width * Scale;
+
+    private double DrawingHeight => height * Scale;
+
+    private double X => (600 - DrawingWidth) / 2;
+
+    private double Y => (400 - DrawingHeight) / 2;
+
+    private string HeightLabelTransform =>
+        $"rotate(-90 {F(X - 30)} 200)";
+
+    private static string F(double value) =>
+        value.ToString("0.####", CultureInfo.InvariantCulture);
+
+    private static string Point(double x, double y) =>
+        $"{F(x)},{F(y)}";
+
+    private string CutCornerPoints => string.Join(" ",
+        Point(X + topLeft * Scale, Y),
+
+        Point(X + DrawingWidth - topRight * Scale, Y),
+
+        Point(X + DrawingWidth, Y + topRight * Scale),
+
+        Point(X + DrawingWidth,
+              Y + DrawingHeight - bottomRight * Scale),
+
+        Point(X + DrawingWidth - bottomRight * Scale,
+              Y + DrawingHeight),
+
+        Point(X + bottomLeft * Scale, Y + DrawingHeight),
+
+        Point(X, Y + DrawingHeight - bottomLeft * Scale),
+
+        Point(X, Y + topLeft * Scale)
+    );
+
+    
+    private double HexRadius =>
+        Math.Clamp(sideLength * 0.15, 20, 170);
+
+    private double HexTop =>
+        200 - Math.Sqrt(3) * HexRadius / 2;
+
+    private string HexagonPoints
+    {
+        get
+        {
+            var points = new List<string>();
+
+            for (int i = 0; i < 6; i++)
+            {
+                double angle = i * Math.PI / 3;
+
+                double x = 300 + HexRadius * Math.Cos(angle);
+                double y = 200 + HexRadius * Math.Sin(angle);
+
+                points.Add(Point(x, y));
+            }
+
+            return string.Join(" ", points);
+        }
+    }
+
+    private void SelectShape(string shape)
+    {
+        selectedShape = shape;
+    }
+
+    private void GoHome()
+    {
+        Navigation.NavigateTo("/");
+    }
+
+    private void ResetDimensions()
+    {
+        if (selectedShape == "Hexagon")
+        {
+            sideLength = 500;
+        }
+        else
+        {
+            width = 1200;
+            height = 800;
+
+            if (selectedShape == "CutCorner")
+            {
+                topLeft = 100;
+                topRight = 150;
+                bottomLeft = 80;
+                bottomRight = 120;
+            }
+        }
+    }
+
+    
+    private string ValidationMessage
+    {
+        get
+        {
+            if (selectedShape == "Hexagon")
+            {
+                if (sideLength <= 0)
+                    return "Side length must be greater than 0 mm.";
+            }
+            else
+            {
+                if (width <= 0)
+                    return "Width must be greater than 0 mm.";
+
+                if (height <= 0)
+                    return "Height must be greater than 0 mm.";
+
+                if (selectedShape == "CutCorner")
+                {
+                    if (topLeft < 0 || topRight < 0 ||
+                        bottomLeft < 0 || bottomRight < 0)
+                        return "Corner cuts cannot be negative.";
+
+                    if (topLeft + topRight > width)
+                        return "Top corner cuts exceed the rectangle width.";
+
+                    if (bottomLeft + bottomRight > width)
+                        return "Bottom corner cuts exceed the rectangle width.";
+
+                    if (topLeft + bottomLeft > height)
+                        return "Left corner cuts exceed the rectangle height.";
+
+                    if (topRight + bottomRight > height)
+                        return "Right corner cuts exceed the rectangle height.";
+                }
+            }
+
+            return "Please enter valid dimensions for the selected shape.";
+        }
+    }
+
+    
+    private string AreaFormula => selectedShape switch
+    {
+        "Rectangle" =>
+            "Area = Width × Height",
+
+        "CutCorner" =>
+            "Area = (Width × Height) − ½ × (TL² + TR² + BL² + BR²)",
+
+        "Hexagon" =>
+            "Area = (3√3 ÷ 2) × Side²",
+
+        _ => string.Empty
+    };
+
+    private string AreaCalculation => selectedShape switch
+    {
+        "Rectangle" =>
+            $"({width} × {height}) ÷ 1,000,000",
+
+        "CutCorner" =>
+            $"(({width} × {height}) − " +
+            $"0.5 × ({topLeft}² + {topRight}² + " +
+            $"{bottomLeft}² + {bottomRight}²)) ÷ 1,000,000",
+
+        "Hexagon" =>
+            $"((3√3 ÷ 2) × {sideLength}²) ÷ 1,000,000",
+
+        _ => string.Empty
+    };
+
+}

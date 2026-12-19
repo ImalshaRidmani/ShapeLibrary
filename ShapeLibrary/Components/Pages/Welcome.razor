@@ -1,0 +1,83 @@
+@page "/"
+@inject NavigationManager Navigation
+
+<div class="welcome-page">
+
+    <div class="welcome-card">
+
+        <div class="welcome-brand">
+            SHAPE LIBRARY
+        </div>
+
+        <svg class="welcome-shapes" viewBox="0 0 360 130">
+
+            <rect x="15" y="30"
+                  width="95" height="75"
+                  fill="#bfdbfe"
+                  stroke="#2563eb"
+                  stroke-width="2" />
+
+            <polygon points="145,30 205,30 220,45 220,90 205,105 145,105 130,90 130,45"
+                     fill="#bfdbfe"
+                     stroke="#2563eb"
+                     stroke-width="2" />
+
+            <polygon points="270,30 310,30 335,67.5 310,105 270,105 245,67.5"
+                     fill="#bfdbfe"
+                     stroke="#2563eb"
+                     stroke-width="2" />
+
+        </svg>
+
+        <h1>Welcome to Shape Library</h1>
+
+        <h3>Glass Shape Designer &amp; Area Calculator</h3>
+
+        <p class="welcome-description">
+            Design glass shapes, customize dimensions
+            and calculate accurate surface areas
+            in real time.
+        </p>
+
+        <button class="start-button" @onclick="GetStarted">
+            Get Started →
+        </button>
+
+        <div class="welcome-features">
+
+            <div>
+                <span>📐</span>
+                <h4>Precise Dimensions</h4>
+                <p>Customize shape measurements</p>
+            </div>
+
+            <div>
+                <span>◇</span>
+                <h4>Dynamic Preview</h4>
+                <p>Visualize shapes in real time</p>
+            </div>
+
+            <div>
+                <span>▦</span>
+                <h4>Area Calculation</h4>
+                <p>Calculate glass area instantly</p>
+            </div>
+
+        </div>
+
+        <div class="welcome-footer">
+            Built with .NET MAUI &amp; Blazor Hybrid
+            <br />
+            Version 1.0
+        </div>
+
+    </div>
+
+</div>
+
+@code {
+    private void GetStarted()
+    {
+        Navigation.NavigateTo("/shapes");
+    }
+}
